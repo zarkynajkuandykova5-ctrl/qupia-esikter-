@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="kk"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><title>Құпия есіктер — оқу уақыты</title>
+<style>
+:root{color-scheme:dark;--bg:#101326;--card:#1b203b;--ink:#f3f1ff;--muted:#b8bad4;--accent:#b8a5ff}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#34345e 0,#171a31 45%,#0d1020 100%);color:var(--ink);font:16px system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:680px;margin:auto;padding:24px 0 36px}.eyebrow{text-align:center;color:#c9c2ff;letter-spacing:.16em;font-size:11px}.title{text-align:center;font-size:clamp(28px,8vw,42px);margin:8px 0 4px}.sub{text-align:center;color:var(--muted);margin:0 0 22px}
+.panel{background:#1b203bd9;border:1px solid #ffffff16;border-radius:24px;padding:18px;box-shadow:0 18px 45px #0003;margin:14px 0}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.door{border:1px solid #ffffff24;border-radius:17px;background:linear-gradient(#35395f,#222642);padding:18px 7px;min-height:145px;color:white;font:inherit;cursor:pointer}.door:active{transform:scale(.98)}.door .glyph{font-size:42px;display:block;margin-bottom:8px}.door small{color:#d0cbed;font-size:12px}
+button,.select{font:inherit}.primary{width:100%;border:0;border-radius:14px;padding:14px;background:var(--accent);color:#171329;font-weight:700;cursor:pointer}.secondary{border:1px solid #ffffff2b;border-radius:12px;background:#ffffff0b;color:var(--ink);padding:10px 12px;cursor:pointer}
+.timer{text-align:center;font-size:clamp(38px,12vw,60px);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.04em;margin:10px 0}.status{text-align:center;color:var(--muted);min-height:24px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.musicnote{color:var(--muted);font-size:13px;line-height:1.5}.hidden{display:none}.tiny{text-align:center;color:#969ab9;font-size:12px;margin-top:18px}
+@media(max-width:360px){.doors{gap:6px}.door{min-height:125px}.door .glyph{font-size:34px}}
+</style>
+<main>
+<div class="eyebrow">FOCUS • BREATHE • STUDY</div><h1 class="title">Құпия есіктер</h1><p class="sub">Бір есікті таңда. Бүгінгі оқу уақытыңды тағдыр шешсін.</p>
+<section class="panel" id="choose">
+<div class="doors">
+<button class="door" onclick="pick(0)"><span class="glyph">🚪</span><b>Білім</b><br><small>есігі</small></button>
+<button class="door" onclick="pick(1)"><span class="glyph">🚪</span><b>Құпия</b><br><small>есігі</small></button>
+<button class="door" onclick="pick(2)"><span class="glyph">🚪</span><b>Жеңіс</b><br><small>есігі</small></button>
+</div><p class="status" id="message">Қай есіктің артында бүгінгі сынақ бар?</p>
+</section>
+<section class="panel hidden" id="study">
+<div class="eyebrow">СЕНІҢ ОҚУ МИССИЯҢ</div><div class="timer" id="clock">00:00:00</div><p class="status" id="studymsg"></p>
+<div class="row"><button class="secondary" onclick="togglePause()" id="pause">Үзіліс</button><button class="secondary" onclick="resetGame()">Қайта таңдау</button></div>
+</section>
+<section class="panel">
+<div class="row"><div><b>Тыныш әуен</b><div class="musicnote">Жұмсақ ambient дыбысы — қосып, дыбысын ретте.</div></div><button class="secondary" id="music" onclick="toggleMusic()">♫ Қосу</button></div>
+<div class="row" style="margin-top:14px"><label for="vol" class="musicnote">Дыбыс деңгейі</label><input id="vol" type="range" min="0" max="35" value="12" aria-label="Дыбыс деңгейі" oninput="setVolume(this.value)"></div>
+</section>
+<p class="tiny">Кеңес: iPhone-да дыбысты іске қосқан соң, экранды құлыптап тексер. Браузер/ iOS фондық дыбысты тоқтатуы мүмкін.</p>
+</main>
+<script>
+let endAt=0,paused=false,remaining=0,interval=null,ctx=null,master=null,noise=null,osc=null,musicOn=false;
+function pick(){let mins=30+Math.floor(Math.random()*211);remaining=mins*60;endAt=Date.now()+remaining*1000;paused=false;document.getElementById('choose').classList.add('hidden');document.getElementById('study').classList.remove('hidden');document.getElementById('studymsg').textContent=`Сенің тапсырмаң: ${mins} минут оқу. Барлық пән жарайды!`;document.getElementById('pause').textContent='Үзіліс';tick();clearInterval(interval);interval=setInterval(tick,1000)}
+function tick(){if(!paused)remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));let h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),s=remaining%60;document.getElementById('clock').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');if(remaining<=0){clearInterval(interval);document.getElementById('studymsg').textContent='Жарайсың! Оқу миссиясы аяқталды ✨';}}
+function togglePause(){if(remaining<=0)return;paused=!paused;if(paused){remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));document.getElementById('pause').textContent='Жалғастыру';document.getElementById('studymsg').textContent='Үзіліс. Дайын болғанда жалғастыр.'}else{endAt=Date.now()+remaining*1000;document.getElementById('pause').textContent='Үзіліс';document.getElementById('studymsg').textContent='Қайтадан іске кіріс!'}tick()}
+function resetGame(){clearInterval(interval);document.getElementById('study').classList.add('hidden');document.getElementById('choose').classList.remove('hidden');document.getElementById('message').textContent='Қай есіктің артында бүгінгі сынақ бар?'}
+function setVolume(v){if(master)master.gain.value=Number(v)/100}
+async function toggleMusic(){try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.12;master.connect(ctx.destination);
+let size=ctx.sampleRate*3,buf=ctx.createBuffer(1,size,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<size;i++)data[i]=(Math.random()*2-1)*.25;
+noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;let filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=650;let ng=ctx.createGain();ng.gain.value=.32;noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start();
+osc=ctx.createOscillator();osc.type='sine';osc.frequency.value=174.6;let og=ctx.createGain();og.gain.value=.025;osc.connect(og);og.connect(master);osc.start();}
+if(ctx.state==='suspended')await ctx.resume();musicOn=!musicOn;master.gain.value=musicOn?Number(document.getElementById('vol').value)/100:0;document.getElementById('music').textContent=musicOn?'♫ Өшіру':'♫ Қосу';}catch(e){document.getElementById('music').textContent='Дыбыс қолжетімсіз'}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state==='suspended'&&musicOn)ctx.resume()});
+</script></html>
